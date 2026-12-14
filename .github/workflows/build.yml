@@ -25,7 +25,7 @@ jobs:
       - name: Download Proton Clang
         run: |
           GH="https://github.com"
-          git clone --depth=1 "$GH/kdrag0n/proton-clang.git" clang
+          git clone --depth=1 -b master "$GH/kdrag0n/proton-clang.git" clang
 
       - name: Konfigurasi Defconfig & Matikan CFI
         run: |
@@ -41,13 +41,15 @@ jobs:
           make O=out ARCH=arm64 CC=clang $DEFCONFIG
 
           ./scripts/config --file out/.config \
-            -d CFI_CLANG \
-            -d CFI_CLANG_SHADOW \
-            -d CFI_PERMISSIVE \
-            -d SHADOW_CALL_STACK \
-            -d MODULE_SIG_FORCE \
-            -e KALLSYMS \
-            -e KALLSYMS_ALL
+          -d CFI_CLANG \
+          -d CFI_CLANG_SHADOW \
+          -d CFI_PERMISSIVE \
+          -d SHADOW_CALL_STACK \
+          -d MODULE_SIG_FORCE \
+          -d CC_STACKPROTECTOR_STRONG \
+          -e CC_STACKPROTECTOR_REGULAR \
+          -e KALLSYMS \
+          -e KALLSYMS_ALL
           make O=out ARCH=arm64 CC=clang olddefconfig
 
       - name: Compile Kernel
@@ -55,6 +57,8 @@ jobs:
           export PATH="$PWD/clang/bin:$PATH"
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
+            LLVM=1 \
+            LLVM_IAS=1 \
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
@@ -66,8 +70,9 @@ jobs:
             OBJDUMP=llvm-objdump \
             STRIP=llvm-strip
 
-      - name: Kemas ke AnyKernel3
-        run: |
+      - name: Cek Kernel
+        run: |    
+          ls -lh out/arch/arm64/boot/
           GH="https://github.com"
           git clone --depth=1 "$GH/osm0sis/AnyKernel3.git"
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
