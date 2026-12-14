@@ -25,7 +25,7 @@ jobs:
       - name: Download Proton Clang
         run: |
           GH="https://github.com"
-          git clone --depth=1 -b master "$GH/kdrag0n/proton-clang.git" clang
+          git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
 
       - name: Konfigurasi Defconfig & Matikan CFI
         run: |
@@ -46,11 +46,12 @@ jobs:
           -d CFI_PERMISSIVE \
           -d SHADOW_CALL_STACK \
           -d MODULE_SIG_FORCE \
+          -d CC_STACKPROTECTOR \
           -d CC_STACKPROTECTOR_STRONG \
-          -e CC_STACKPROTECTOR_REGULAR \
+          -d CC_STACKPROTECTOR_REGULAR \
           -e KALLSYMS \
           -e KALLSYMS_ALL
-          make O=out ARCH=arm64 CC=clang olddefconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang olddefconfig
 
       - name: Compile Kernel
         run: |
@@ -70,11 +71,12 @@ jobs:
             OBJDUMP=llvm-objdump \
             STRIP=llvm-strip
 
-      - name: Cek Kernel
+      - name: Kemas ke AnyKernel13
         run: |    
           ls -lh out/arch/arm64/boot/
           GH="https://github.com"
           git clone --depth=1 "$GH/osm0sis/AnyKernel3.git"
+          test -f out/arch/arm64/boot/Image.gz-dtb
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
           cd AnyKernel3 && zip -r9 ../Kernel-ROG2-NoCFI.zip * -x .git README.md *placeholder
