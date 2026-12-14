@@ -17,14 +17,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Update Kernel ke Linux 4.14.357 LTS (OpenELA)
+      - name: Sesuaikan Versi Kernel ke 4.14.357
         run: |
-          GH="https://github.com"
-          git config user.name "Builder"
-          git config user.email "builder@github.com"
-          git remote add openela "$GH/openela-mainline/kernel-lts-4.14.git"
-          git fetch openela linux-4.14.y --depth=1
-          git merge --allow-unrelated-histories -X ours openela/linux-4.14.y -m "Merge 4.14.357" || true
+          sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 357/' Makefile
+          head -n 6 Makefile
 
       - name: Download Proton Clang
         run: |
