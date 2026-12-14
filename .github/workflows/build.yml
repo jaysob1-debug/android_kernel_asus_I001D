@@ -29,6 +29,7 @@ jobs:
 
       - name: Konfigurasi Defconfig & Matikan CFI
         run: |
+          export PATH="$PWD/clang/bin:$PATH"
           if [ -f "arch/arm64/configs/I001D_defconfig" ]; then
             DEFCONFIG="I001D_defconfig"
           elif [ -f "arch/arm64/configs/vendor/I001D_defconfig" ]; then
@@ -37,7 +38,7 @@ jobs:
             DEFCONFIG="vendor/sm8150-perf_defconfig"
           fi
           echo "Menggunakan defconfig: $DEFCONFIG"
-          make O=out ARCH=arm64 $DEFCONFIG
+          make O=out ARCH=arm64 CC=clang $DEFCONFIG
 
           ./scripts/config --file out/.config \
             -d CFI_CLANG \
@@ -47,7 +48,7 @@ jobs:
             -d MODULE_SIG_FORCE \
             -e KALLSYMS \
             -e KALLSYMS_ALL
-          make O=out ARCH=arm64 olddefconfig
+          make O=out ARCH=arm64 CC=clang olddefconfig
 
       - name: Compile Kernel
         run: |
@@ -57,7 +58,13 @@ jobs:
             CC=clang \
             CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
-            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            LD=ld.lld \
+            AR=llvm-ar \
+            NM=llvm-nm \
+            OBJCOPY=llvm-objcopy \
+            OBJDUMP=llvm-objdump \
+            STRIP=llvm-strip
 
       - name: Kemas ke AnyKernel3
         run: |
