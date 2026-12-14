@@ -19,15 +19,17 @@ jobs:
 
       - name: Update Kernel ke Linux 4.14.357 LTS (OpenELA)
         run: |
+          GH="https://github.com"
           git config user.name "Builder"
           git config user.email "builder@github.com"
-          git remote add openela https://github.com
+          git remote add openela "$GH/openela-mainline/kernel-lts-4.14.git"
           git fetch openela linux-4.14.y --depth=1
           git merge --allow-unrelated-histories -X ours openela/linux-4.14.y -m "Merge 4.14.357" || true
 
       - name: Download Proton Clang
         run: |
-          git clone --depth=1 https://github.com clang
+          GH="https://github.com"
+          git clone --depth=1 "$GH/kdrag0n/proton-clang.git" clang
 
       - name: Konfigurasi Defconfig & Matikan CFI
         run: |
@@ -63,7 +65,8 @@ jobs:
 
       - name: Kemas ke AnyKernel3
         run: |
-          git clone --depth=1 https://github.com
+          GH="https://github.com"
+          git clone --depth=1 "$GH/osm0sis/AnyKernel3.git"
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
           cd AnyKernel3 && zip -r9 ../Kernel-ROG2-NoCFI.zip * -x .git README.md *placeholder
