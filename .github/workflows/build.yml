@@ -31,7 +31,6 @@ jobs:
 
       - name: Konfigurasi Defconfig & Matikan CFI
         run: |
-          # Mencari file defconfig I001D secara otomatis (baik di folder configs maupun vendor)
           if [ -f "arch/arm64/configs/I001D_defconfig" ]; then
             DEFCONFIG="I001D_defconfig"
           elif [ -f "arch/arm64/configs/vendor/I001D_defconfig" ]; then
@@ -42,7 +41,6 @@ jobs:
           echo "Menggunakan defconfig: $DEFCONFIG"
           make O=out ARCH=arm64 $DEFCONFIG
 
-          # Matikan CFI & aktifkan syarat APatch
           ./scripts/config --file out/.config \
             -d CFI_CLANG \
             -d CFI_CLANG_SHADOW \
